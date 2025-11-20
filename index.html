@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <title>How the Magic Love Calculator Works – Algorithms Explained</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #e91e63;
+            --primary-light: #f8bbd9;
+            --primary-dark: #ad1457;
+            --secondary: #9c27b0;
+            --secondary-light: #e1bee7;
+            --text: #333;
+            --text-light: #666;
+            --background: #fce4ec;
+            --white: #ffffff;
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            color: var(--text);
+            background: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 100%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--white);
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 10px;
+            color: var(--primary-light);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav li {
+            margin-left: 1.5rem;
+        }
+
+        nav a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 0.5rem 0;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: var(--primary-light);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--primary-light);
+            transition: var(--transition);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .hero {
+            background: linear-gradient(rgba(233, 30, 99, 0.85), rgba(156, 39, 176, 0.9)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400"><rect width="1200" height="400" fill="%23e91e63"/><path d="M0,150 Q400,50 800,200 T1200,100 L1200,400 L0,400 Z" fill="%239c27b0" opacity="0.3"/></svg>');
+            background-size: cover;
+            color: var(--white);
+            padding: 4rem 0;
+            text-align: center;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 3rem;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 0.8rem 1.8rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+        }
+
+        .btn:hover {
+            background-color: var(--white);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-content {
+            display: flex;
+            gap: 3rem;
+            margin: 3rem 0;
+        }
+
+        .content {
+            flex: 1;
+            background-color: var(--white);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar {
+            width: 300px;
+        }
+
+        .toc {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 100px;
+        }
+
+        .toc h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--secondary);
+        }
+
+        .toc ul {
+            list-style: none;
+        }
+
+        .toc li {
+            margin-bottom: 0.8rem;
+        }
+
+        .toc a {
+            color: var(--text);
+            text-decoration: none;
+            transition: var(--transition);
+            display: block;
+            padding: 0.3rem 0;
+        }
+
+        .toc a:hover {
+            color: var(--primary);
+            padding-left: 0.5rem;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-top: 2.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        p {
+            margin-bottom: 1.5rem;
+        }
+
+        .algorithm-demo {
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .algorithm-box {
+            background-color: #f5f5f5;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            font-family: 'Courier New', monospace;
+            border: 1px solid #e0e0e0;
+            overflow-x: auto;
+        }
+
+        .formula {
+            background-color: #fff8e1;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 5px solid #ffc107;
+        }
+
+        .formula h4 {
+            color: #ff8f00;
+            margin-top: 0;
+        }
+
+        .interactive-demo {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .demo-inputs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+
+        .demo-inputs input {
+            padding: 0.8rem;
+            border: 2px solid #bbdefb;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 200px;
+        }
+
+        .demo-inputs input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .demo-result {
+            display: none;
+            background: var(--white);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .love-score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .step-by-step {
+            background-color: #e8f5e9;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 5px solid #4caf50;
+        }
+
+        .step {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px dashed #c8e6c9;
+        }
+
+        .step:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            box-shadow: var(--shadow);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+        }
+
+        .comparison-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .comparison-table tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        footer {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--white);
+            padding: 3rem 0 1.5rem;
+            margin-top: 3rem;
+            border-radius: 30px 30px 0 0;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            color: var(--primary-light);
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .footer-section p, .footer-section a {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 0.8rem;
+            display: block;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-section a:hover {
+            color: var(--primary-light);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .social-links a:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 1rem;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .toc {
+                position: static;
+            }
+            
+            .demo-inputs {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .header-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            nav ul {
+                margin-top: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav li {
+                margin: 0.5rem;
+            }
+            
+            .content {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <i class="fas fa-heart"></i>
+                Love Calculator Algorithms
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#introduction">Introduction</a></li>
+                    <li><a href="#algorithms">Algorithms</a></li>
+                    <li><a href="#demo">Interactive Demo</a></li>
+                    <li><a href="#comparison">Comparison</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container hero-content">
+            <h1>How the Magic Love Calculator Works</h1>
+            <p>Demystifying the formulas and name-based algorithms behind the popular compatibility tool</p>
+            <a href="https://magiclovecalculator.com/" class="btn">Magic Love Calculator</a>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="main-content">
+            <!-- Article Content -->
+            <article class="content">
+                <section id="introduction">
+                    <h2>Introduction: The Science Behind the Magic</h2>
+                    <p>At first glance, the Magic Love Calculator appears to work through some form of mystical divination or complex psychological assessment. In reality, these popular online tools rely on straightforward mathematical algorithms that process the letters in names to generate compatibility scores. While the results may feel personalized and meaningful, they're produced through deterministic calculations that follow specific patterns.</p>
+                    
+                    <p>This comprehensive guide will explore the inner workings of love calculators, breaking down the most common algorithms and formulas used to transform names into romantic compatibility percentages. By understanding these mechanisms, you'll gain insight into how these tools create the illusion of personalized insight while actually following predictable computational patterns.</p>
+                    
+                    <div class="algorithm-demo">
+                        <h3>The Core Concept</h3>
+                        <p>All love calculators share a fundamental approach: they convert textual input (names) into numerical values, perform mathematical operations on these values, and then scale the results to fit within a 0-100% range. The "magic" lies not in supernatural insight but in clever programming that creates the appearance of personalized analysis.</p>
+                    </div>
+                </section>
+
+                <section id="algorithms">
+                    <h2>Common Love Calculator Algorithms</h2>
+                    <p>While numerous variations exist, most love calculators implement one of several core algorithmic approaches. Understanding these methods reveals how seemingly personalized results emerge from systematic computation.</p>
+                    
+                    <h3>1. The Simple Summation Method</h3>
+                    <p>This is one of the most straightforward approaches used in basic love calculators. The algorithm follows these steps:</p>
+                    
+                    <div class="step-by-step">
+                        <div class="step">
+                            <h4>Step 1: Convert Letters to Numbers</h4>
+                            <p>Each letter in the alphabet is assigned a numerical value, typically its position (A=1, B=2, C=3, ..., Z=26). Some implementations use different numbering systems, but positional assignment is most common.</p>
+                        </div>
+                        <div class="step">
+                            <h4>Step 2: Calculate Name Values</h4>
+                            <p>The numerical values for all letters in each name are summed to create a total value for each person.</p>
+                        </div>
+                        <div class="step">
+                            <h4>Step 3: Reduce to Single Digits</h4>
+                            <p>Each sum is reduced to a single digit by repeatedly adding the digits together (a process called digital root). For example, if a name sums to 143: 1+4+3=8.</p>
+                        </div>
+                        <div class="step">
+                            <h4>Step 4: Combine and Scale</h4>
+                            <p>The two single-digit values are combined using addition, multiplication, or another operation, then scaled to create a percentage.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="formula">
+                        <h4>Simple Summation Formula</h4>
+                        <p>Love Score = [(DigitalRoot(Name1) + DigitalRoot(Name2)) × 10] + RandomAdjustment</p>
+                        <p>The RandomAdjustment (typically ±5%) adds variability to prevent identical scores for different name pairs with the same digital roots.</p>
+                    </div>
+                    
+                    <h3>2. The ASCII Value Method</h3>
+                    <p>More sophisticated calculators use ASCII (American Standard Code for Information Interchange) values, which represent characters as numbers in computer systems.</p>
+                    
+                    <div class="algorithm-box">
+                        <p>// Example: Calculating love score using ASCII values</p>
+                        <p>function calculateLoveScore(name1, name2) {</p>
+                        <p>&nbsp;&nbsp;let total1 = 0, total2 = 0;</p>
+                        <p>&nbsp;&nbsp;for (let i = 0; i < name1.length; i++) {</p>
+                        <p>&nbsp;&nbsp;&nbsp;&nbsp;total1 += name1.charCodeAt(i);</p>
+                        <p>&nbsp;&nbsp;}</p>
+                        <p>&nbsp;&nbsp;for (let i = 0; i < name2.length; i++) {</p>
+                        <p>&nbsp;&nbsp;&nbsp;&nbsp;total2 += name2.charCodeAt(i);</p>
+                        <p>&nbsp;&nbsp;}</p>
+                        <p>&nbsp;&nbsp;let score = (total1 + total2) % 101;</p>
+                        <p>&nbsp;&nbsp;return Math.max(10, score); // Ensure minimum 10% score</p>
+                        <p>}</p>
+                    </div>
+                    
+                    <p>This method sums the ASCII values of all characters in both names, then uses modulo operation to ensure the result falls between 0 and 100. The minimum score is often set to 10% to avoid discouragingly low results.</p>
+                    
+                    <a href="https://magi-love-calculator.b-cdn.net/" class="btn">Love Calculator</a>
+                    <h3>3. The Pattern-Based Algorithm</h3>
+                    <p>Some calculators look for patterns in the names, such as common letters, vowel-consonant ratios, or sequential patterns. These algorithms are more complex but can create the illusion of deeper analysis.</p>
+                    
+                    <div class="formula">
+                        <h4>Pattern Recognition Formula</h4>
+                        <p>Score = (CommonLetters × 20) + (VowelMatch × 15) + (LengthSimilarity × 10) + BaseScore</p>
+                        <p>Where CommonLetters counts shared letters, VowelMatch evaluates similar vowel patterns, LengthSimilarity compares name lengths, and BaseScore provides a starting value (often 25-30%).</p>
+                    </div>
+                    
+                    <p>This approach creates more varied results that can feel more "accurate" to users, as it appears to analyze specific characteristics of the names rather than just their numerical values.</p>
+                </section>
+
+                <section id="demo">
+                    <h2>Interactive Algorithm Demonstration</h2>
+                    <p>Enter two names below to see how different algorithms calculate love compatibility scores:</p>
+                    
+                    <div class="interactive-demo">
+                        <div class="demo-inputs">
+                            <input type="text" id="demoName1" placeholder="First Name">
+                            <input type="text" id="demoName2" placeholder="Second Name">
+                            <button class="btn" id="calculateDemo">Calculate Scores</button>
+                        </div>
+                        
+                        <div class="demo-result" id="demoResult">
+                            <div class="love-score" id="demoScore">0%</div>
+                            <h3>Algorithm Comparison</h3>
+                            <div id="algorithmResults"></div>
+                        </div>
+                    </div>
+                    
+                    <p>This demonstration reveals how the same names can produce different scores based on the algorithm used. The variation between methods highlights the arbitrary nature of these calculations and why different love calculators may give conflicting results for the same name pair.</p>
+                </section>
+
+                <section id="comparison">
+                    <h2>Algorithm Comparison and Analysis</h2>
+                    <p>Different algorithms have distinct characteristics that influence the scores they generate. The table below compares the major approaches:</p>
+                    
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Algorithm Type</th>
+                                <th>Methodology</th>
+                                <th>Score Range</th>
+                                <th>Result Pattern</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Simple Summation</td>
+                                <td>Letter position values summed and reduced</td>
+                                <td>Usually 40-95%</td>
+                                <td>Clustered in middle ranges</td>
+                            </tr>
+                            <tr>
+                                <td>ASCII Value</td>
+                                <td>Sum of character codes modulo 101</td>
+                                <td>10-100%</td>
+                                <td>Even distribution</td>
+                            </tr>
+                            <tr>
+                                <td>Pattern-Based</td>
+                                <td>Analysis of letter patterns and similarities</td>
+                                <td>20-98%</td>
+                                <td>More varied, context-dependent</td>
+                            </tr>
+                            <tr>
+                                <td>Random-Seeded</td>
+                                <td>Names as seed for pseudo-random generator</td>
+                                <td>Any range</td>
+                                <td>Appears random but deterministic</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <h3>Why Algorithms Matter</h3>
+                    <p>The choice of algorithm significantly impacts user experience. Simple summation tends to produce comforting middle-range scores that feel believable without being extreme. ASCII-based methods create more distribution but can generate improbably high or low scores. Pattern-based algorithms often feel most "accurate" to users because they appear to analyze specific name characteristics.</p>
+                    
+                    <div class="algorithm-demo">
+                        <h3>The Psychology of Algorithm Design</h3>
+                        <p>Successful love calculators are designed with psychological principles in mind. They typically avoid extremely low scores (below 20%) to prevent discouraging users, and extremely high scores (above 95%) to maintain credibility. Most results cluster in the 40-80% range, which feels both meaningful and believable.</p>
+                    </div>
+                    
+                    <h3>Advanced Techniques</h3>
+                    <p>Some sophisticated love calculators incorporate additional elements to enhance the user experience:</p>
+                    <ul>
+                        <li><strong>Result Caching:</strong> Storing previous calculations to ensure consistency</li>
+                        <li><strong>Name Normalization:</strong> Handling different spellings and variations</li>
+                        <li><strong>Cultural Adjustments:</strong> Modifying algorithms based on name origins</li>
+                        <li><strong>Dynamic Messaging:</strong> Generating customized descriptions based on score ranges</li>
+                    </ul>
+                    
+                    <p>These enhancements create a more polished experience that reinforces the illusion of personalized insight, even though the core calculations remain mathematically deterministic.</p>
+                </section>
+
+                <section id="conclusion">
+                    <h2>Conclusion: The Mathematics of Romance</h2>
+                    <p>The Magic Love Calculator represents a fascinating intersection of mathematics, programming, and human psychology. While these tools present themselves as mystical arbiters of romantic fate, they operate through straightforward algorithms that systematically process textual input into numerical outputs.</p>
+                    
+                    <p>Understanding how these calculators work demystifies their operation but doesn't necessarily diminish their appeal. The enduring popularity of love calculators speaks to our fundamental desire to find patterns and meaning in relationships, even through artificial means. These tools serve as digital Rorschach tests, allowing users to project their hopes and interpretations onto mathematically generated scores.</p>
+                    
+                    <div class="algorithm-demo">
+                        <h3>The Real Magic</h3>
+                        <p>The true "magic" of love calculators isn't in their algorithms but in their ability to spark conversations, break the ice, and provide moments of lighthearted fun. While the percentages they generate are mathematically determined rather than cosmically ordained, they can still serve as catalysts for human connection—which, in the end, is what relationships are truly about.</p>
+                    </div>
+                    
+                    <p>As you encounter love calculators in the future, you can appreciate them both for their clever programming and for their role in the timeless human practice of exploring connections. Just remember that while algorithms can calculate scores, they can't measure the unique chemistry, communication, and commitment that form the foundation of meaningful relationships.</p>
+                </section>
+            </article>
+
+            <!-- Sidebar with Table of Contents -->
+            <aside class="sidebar">
+                <div class="toc">
+                    <h3>Table of Contents</h3>
+                    <ul>
+                        <li><a href="#introduction">Introduction</a></li>
+                        <li><a href="#algorithms">Common Algorithms</a></li>
+                        <li><a href="#demo">Interactive Demo</a></li>
+                        <li><a href="#comparison">Algorithm Comparison</a></li>
+                        <li><a href="#conclusion">Conclusion</a></li>
+                    </ul>
+                </div>
+                
+                <div class="toc" style="margin-top: 2rem;">
+                    <h3>Key Algorithms</h3>
+                    <ul>
+                        <li>Simple Summation</li>
+                        <li>ASCII Value Method</li>
+                        <li>Pattern-Based</li>
+                        <li>Random-Seeded</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-section">
+                <h3>About This Guide</h3>
+                <p>A comprehensive explanation of the mathematical algorithms behind love compatibility calculators.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="#introduction">Introduction</a>
+                <a href="#algorithms">Algorithms</a>
+                <a href="#demo">Interactive Demo</a>
+                <a href="#comparison">Comparison</a>
+            </div>
+            <div class="footer-section">
+                <h3>Disclaimer</h3>
+                <p>This guide is for educational purposes only. Love calculators are entertainment tools and should not be used for serious relationship decisions.</p>
+            </div>
+        </div>
+        <div class="container copyright">
+            <p>&copy; 2023 Love Calculator Algorithms Explained. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Interactive Demo Functionality
+        document.getElementById('calculateDemo').addEventListener('click', function() {
+            const name1 = document.getElementById('demoName1').value.trim();
+            const name2 = document.getElementById('demoName2').value.trim();
+            
+            if (!name1 || !name2) {
+                alert('Please enter both names!');
+                return;
+            }
+            
+            // Calculate scores using different algorithms
+            const simpleScore = calculateSimpleSummation(name1, name2);
+            const asciiScore = calculateAsciiMethod(name1, name2);
+            const patternScore = calculatePatternBased(name1, name2);
+            const randomScore = calculateRandomSeeded(name1, name2);
+            
+            // Display results
+            const resultsContainer = document.getElementById('algorithmResults');
+            resultsContainer.innerHTML = `
+                <div class="step">
+                    <h4>Simple Summation: ${simpleScore}%</h4>
+                    <p>Based on letter position values and digital roots</p>
+                </div>
+                <div class="step">
+                    <h4>ASCII Method: ${asciiScore}%</h4>
+                    <p>Based on sum of character codes</p>
+                </div>
+                <div class="step">
+                    <h4>Pattern-Based: ${patternScore}%</h4>
+                    <p>Based on letter patterns and similarities</p>
+                </div>
+                <div class="step">
+                    <h4>Random-Seeded: ${randomScore}%</h4>
+                    <p>Based on names as random number generator seed</p>
+                </div>
+            `;
+            
+            // Calculate average score for display
+            const avgScore = Math.round((simpleScore + asciiScore + patternScore + randomScore) / 4);
+            document.getElementById('demoScore').textContent = avgScore + '%';
+            
+            // Show result container
+            document.getElementById('demoResult').style.display = 'block';
+        });
+        
+        // Algorithm implementations
+        function calculateSimpleSummation(name1, name2) {
+            // Convert to uppercase for consistency
+            const n1 = name1.toUpperCase();
+            const n2 = name2.toUpperCase();
+            
+            // Calculate sum of letter positions
+            let sum1 = 0, sum2 = 0;
+            for (let i = 0; i < n1.length; i++) {
+                const code = n1.charCodeAt(i);
+                if (code >= 65 && code <= 90) { // A-Z
+                    sum1 += (code - 64);
+                }
+            }
+            for (let i = 0; i < n2.length; i++) {
+                const code = n2.charCodeAt(i);
+                if (code >= 65 && code <= 90) { // A-Z
+                    sum2 += (code - 64);
+                }
+            }
+            
+            // Calculate digital roots
+            const dr1 = digitalRoot(sum1);
+            const dr2 = digitalRoot(sum2);
+            
+            // Calculate score
+            let score = (dr1 + dr2) * 10;
+            // Add some variation
+            score += (name1.length + name2.length) % 11;
+            
+            return Math.min(99, Math.max(20, score));
+        }
+        
+        function calculateAsciiMethod(name1, name2) {
+            let total1 = 0, total2 = 0;
+            for (let i = 0; i < name1.length; i++) {
+                total1 += name1.charCodeAt(i);
+            }
+            for (let i = 0; i < name2.length; i++) {
+                total2 += name2.charCodeAt(i);
+            }
+            
+            let score = (total1 + total2) % 101;
+            return Math.max(10, score);
+        }
+        
+        function calculatePatternBased(name1, name2) {
+            // Count common letters (case insensitive)
+            const n1 = name1.toLowerCase();
+            const n2 = name2.toLowerCase();
+            
+            let commonCount = 0;
+            const letters1 = new Set(n1);
+            const letters2 = new Set(n2);
+            
+            for (let letter of letters1) {
+                if (letters2.has(letter)) {
+                    commonCount++;
+                }
+            }
+            
+            // Calculate vowel match
+            const vowels = new Set(['a', 'e', 'i', 'o', 'u']);
+            let vowels1 = 0, vowels2 = 0;
+            
+            for (let letter of n1) {
+                if (vowels.has(letter)) vowels1++;
+            }
+            for (let letter of n2) {
+                if (vowels.has(letter)) vowels2++;
+            }
+            
+            const vowelMatch = 10 - Math.abs(vowels1 - vowels2);
+            
+            // Calculate length similarity
+            const lengthSimilarity = 10 - Math.min(9, Math.abs(n1.length - n2.length));
+            
+            // Calculate score
+            let score = (commonCount * 5) + (vowelMatch * 3) + (lengthSimilarity * 2) + 25;
+            
+            return Math.min(98, Math.max(22, score));
+        }
+        
+        function calculateRandomSeeded(name1, name2) {
+            // Use names as seed for pseudo-random number
+            const combined = (name1 + name2).toLowerCase();
+            let seed = 0;
+            for (let i = 0; i < combined.length; i++) {
+                seed = (seed * 31 + combined.charCodeAt(i)) % 1000;
+            }
+            
+            // Simple pseudo-random generator
+            let score = (seed * 9301 + 49297) % 233280;
+            score = Math.floor(score / 233280 * 91) + 10;
+            
+            return score;
+        }
+        
+        function digitalRoot(num) {
+            if (num < 10) return num;
+            let sum = 0;
+            while (num > 0) {
+                sum += num % 10;
+                num = Math.floor(num / 10);
+            }
+            return digitalRoot(sum);
+        }
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if(targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if(targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Sticky header background on scroll
+        window.addEventListener('scroll', function() {
+            const header = document.querySelector('header');
+            if(window.scrollY > 100) {
+                header.style.backgroundColor = 'rgba(173, 20, 87, 0.95)';
+            } else {
+                header.style.backgroundColor = '';
+            }
+        });
+    </script>
+</body>
+</html>
